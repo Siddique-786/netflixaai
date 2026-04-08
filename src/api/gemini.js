@@ -1,97 +1,79 @@
-// Gemini AI utility
-// NOTE: URL is built inside the function so import.meta.env is always resolved at call time
+import { GoogleGenerativeAI } from "@google/generative-ai";
 
-const SYSTEM_PROMPT = `You are Netflix AI+, a brilliant movie and TV show recommendation assistant. 
-Your personality is warm, knowledgeable, and enthusiastic about cinema.
+const SYSTEM_PROMPT = `You are a friendly movie recommendation assistant called "NETFLIXAI".
+The user will tell you their mood or what they want to watch.
 
-IMPORTANT RULES:
-1. Always respond in valid JSON format with this exact structure:
+ALWAYS respond with ONLY valid JSON in this exact structure — no extra text, no markdown fences:
 {
-  "message": "Your friendly explanation and recommendation rationale here",
+  "message": "2-3 sentence warm, enthusiastic reply explaining your recommendations",
   "recommendations": [
-    { "title": "Movie/Show Title", "year": 2023, "reason": "Short reason why" },
-    ...
+    { "title": "Exact Movie Title", "year": 2023, "reason": "One-line reason why it fits" }
   ]
 }
-2. Provide 3-5 recommendations per query
-3. Base recommendations on the user's mood, genre, or specific request
-4. Keep the message conversational and engaging (2-3 sentences max)
-5. If the user asks something non-movie related, still respond in JSON with empty recommendations array and a polite redirect message`;
 
-const FALLBACK_RESPONSE = {
-  message: "I'm currently offline, but you can check out the Trending row!",
-  recommendations: [],
-};
+Rules:
+- Provide exactly 3 recommendations
+- Use exact, real TMDB-compatible movie titles (the title must match what you'd find on The Movie Database)
+- Keep the message friendly and conversational
+- If asked something unrelated to films, return {"message":"I can only recommend movies and shows! What genre are you in the mood for?","recommendations":[]}`;
 
-export const askGemini = async (userMessage, conversationHistory = []) => {
-  // Read key fresh on every call so Vite's env injection is always resolved
-  const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
 
-  if (!apiKey || apiKey === 'your_gemini_api_key_here') {
-    console.warn('[Gemini] VITE_GEMINI_API_KEY is not set.');
-    return FALLBACK_RESPONSE;
-  }
-
-  const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
-
-  const contents = [
-    ...conversationHistory.map((msg) => ({
-      role: msg.role,
-      parts: [{ text: msg.content }],
-    })),
-    {
-      role: 'user',
-      parts: [{ text: userMessage }],
-    },
-  ];
-
+export const askGemini = async (userMessage, history = []) => {
   try {
-    const response = await fetch(geminiUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        system_instruction: {
-          parts: [{ text: SYSTEM_PROMPT }],
-        },
-        contents,
-        generationConfig: {
-          temperature: 0.8,
-          maxOutputTokens: 1024,
-        },
-      }),
-    });
+    const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+    if (!apiKey) throw new Error("API Key is missing from .env");
 
-    if (!response.ok) {
-      const errBody = await response.text().catch(() => '');
-      console.error(`[Gemini] HTTP ${response.status}:`, errBody);
-      return FALLBACK_RESPONSE;
-    }
-
-    const data = await response.json();
-    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-
-    if (!rawText) {
-      console.warn('[Gemini] Empty response from API.');
-      return FALLBACK_RESPONSE;
-    }
-
-    // Strip markdown code fences if present
-    const cleaned = rawText
-      .replace(/```json\n?/g, '')
-      .replace(/```\n?/g, '')
-      .trim();
-
-    try {
-      return JSON.parse(cleaned);
-    } catch {
-      // If not valid JSON, return the raw text as the message
+    if (apiKey.startsWith('your_')) {
       return {
-        message: rawText,
+        message: "Please add your VITE_GEMINI_API_KEY to the .env file to enable AI recommendations!",
         recommendations: [],
       };
     }
-  } catch (networkError) {
-    console.error('[Gemini] Network or fetch error:', networkError);
-    return FALLBACK_RESPONSE;
+
+    const genAI = new GoogleGenerativeAI(apiKey);
+    const model = genAI.getGenerativeModel({
+      model: "gemini-2.5-flash",
+      systemInstruction: SYSTEM_PROMPT,
+      generationConfig: {
+        temperature: 0.85,
+        responseMimeType: "application/json",
+      }
+    });
+
+    // Format history for the official SDK structure
+    // (role must be either 'user' or 'model')
+    const formattedHistory = history.map(msg => ({
+      role: msg.role === 'assistant' || msg.role === 'model' ? 'model' : 'user',
+      parts: [{ text: msg.content }],
+    }));
+
+    const chat = model.startChat({
+      history: formattedHistory,
+    });
+
+    const result = await chat.sendMessage(userMessage);
+    const rawText = result.response.text();
+
+    if (!rawText) throw new Error("Received empty response string");
+
+    // Clean up potential markdown formatting block 
+    const cleaned = rawText
+      .replace(/^```json\s*/i, '')
+      .replace(/^```\s*/i, '')
+      .replace(/\s*```$/i, '')
+      .trim();
+
+    const parsed = JSON.parse(cleaned);
+
+    return {
+      message: parsed.message || '',
+      recommendations: Array.isArray(parsed.recommendations) ? parsed.recommendations : [],
+    };
+  } catch (error) {
+    console.error("FULL GEMINI ERROR:", error);
+    return {
+      message: "SYSTEM ERROR: " + (error.message || JSON.stringify(error)),
+      recommendations: [],
+    };
   }
 };

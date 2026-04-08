@@ -57,7 +57,7 @@ export default function HeroBanner({ movie, onPlay, onMoreInfo }) {
       <div className="absolute inset-0 hero-vignette" />
 
       {/* Content */}
-      <div className="absolute inset-0 flex flex-col justify-end px-6 md:px-14 pb-24">
+      <div className="absolute inset-0 flex flex-col justify-end px-6 md:px-14 pb-48">
         <div
           className="max-w-xl animate-fade-in"
           style={{ animationDelay: '0.3s', opacity: 0 }}

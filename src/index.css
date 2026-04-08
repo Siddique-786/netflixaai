@@ -52,15 +52,15 @@ body {
   to { opacity: 1; transform: translateX(0); }
 }
 
-@keyframes pulse-red {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(229, 9, 20, 0.4); }
-  50% { box-shadow: 0 0 0 12px rgba(229, 9, 20, 0); }
-}
-
-@keyframes sparkle {
-  0%, 100% { transform: scale(1) rotate(0deg); }
-  25% { transform: scale(1.1) rotate(5deg); }
-  75% { transform: scale(0.95) rotate(-5deg); }
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 @keyframes shimmer {
@@ -68,26 +68,28 @@ body {
   100% { background-position: 200% 0; }
 }
 
-@keyframes typing {
-  0%, 60%, 100% { transform: translateY(0); }
-  30% { transform: translateY(-6px); }
+@keyframes ai-glow-pulse {
+  0%, 100% { box-shadow: 0 0 8px rgba(229,9,20,0.2), 0 0 24px rgba(229,9,20,0.08); }
+  50% { box-shadow: 0 0 16px rgba(229,9,20,0.35), 0 0 40px rgba(229,9,20,0.15); }
 }
 
 .animate-fade-in { animation: fadeIn 0.6s ease-out forwards; }
 .animate-slide-right { animation: slideInRight 0.5s ease-out forwards; }
-.animate-pulse-red { animation: pulse-red 2s infinite; }
-.animate-sparkle { animation: sparkle 2s ease-in-out infinite; }
 
-.typing-dot {
-  animation: typing 1.2s ease-in-out infinite;
+.animate-fade-in-up {
+  animation: fade-in-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  opacity: 0;
 }
-.typing-dot:nth-child(2) { animation-delay: 0.2s; }
-.typing-dot:nth-child(3) { animation-delay: 0.4s; }
 
 .shimmer-bg {
   background: linear-gradient(90deg, #1a1a1a 25%, #2a2a2a 50%, #1a1a1a 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
+}
+
+/* AI Section glow border */
+.ai-section-glow {
+  animation: ai-glow-pulse 3s ease-in-out infinite;
 }
 
 /* Hero vignette */
@@ -136,7 +138,7 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* Netflix button styles */
+/* Button styles */
 .btn-play {
   background: #ffffff;
   color: #000000;
@@ -169,23 +171,6 @@ body {
   background: rgba(109, 109, 110, 0.5);
 }
 
-/* Chat message animations */
-.chat-message {
-  animation: fadeIn 0.3s ease-out forwards;
-}
-
-/* FAB glow */
-.fab-btn {
-  background: #E50914;
-  box-shadow: 0 4px 20px rgba(229, 9, 20, 0.5);
-  transition: all 0.3s ease;
-}
-.fab-btn:hover {
-  background: #f40612;
-  box-shadow: 0 6px 28px rgba(229, 9, 20, 0.7);
-  transform: scale(1.1);
-}
-
 /* Carousel row scroll buttons */
 .scroll-btn {
   background: rgba(20,20,20,0.95);
@@ -195,3 +180,4 @@ body {
   background: rgba(40,40,40,0.98);
   transform: scale(1.05);
 }
+

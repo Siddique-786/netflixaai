@@ -56,7 +56,7 @@ export default function ProfileGate({ onSelectProfile }) {
       {/* Logo */}
       <div className="mb-12 animate-fade-in">
         <h1 className="text-[#E50914] text-5xl font-black tracking-tighter">
-          NETFLIX <span className="text-white text-3xl font-light align-top mt-2 inline-block">AI+</span>
+          NETFLIXAI
         </h1>
       </div>
 

@@ -1,13 +1,11 @@
 import { useState } from 'react';
-import { Eye, EyeOff, Mail, Lock, Sparkles } from 'lucide-react';
+import { Mail, Lock } from 'lucide-react';
 
 export default function LoginScreen({ onLogin }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [focused, setFocused] = useState('');
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -23,10 +21,10 @@ export default function LoginScreen({ onLogin }) {
     }
 
     setLoading(true);
-    // Mock auth — accept anything
+    // Mock auth
     setTimeout(() => {
       localStorage.setItem(
-        'netflix_ai_auth',
+        'netflixai_auth',
         JSON.stringify({ email, isAuthenticated: true, loginAt: Date.now() })
       );
       setLoading(false);
@@ -39,104 +37,73 @@ export default function LoginScreen({ onLogin }) {
       className="min-h-screen flex items-center justify-center relative overflow-hidden"
       style={{ backgroundColor: '#141414' }}
     >
-      {/* Background ambient */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div
-          className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px]"
-          style={{
-            background: 'radial-gradient(ellipse, rgba(229,9,20,0.08) 0%, transparent 70%)',
-          }}
-        />
-      </div>
+      {/* Cinematic dark movie-poster collage background */}
+      <div 
+        className="absolute inset-0"
+        style={{
+          backgroundImage: 'linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.6) 40%, rgba(0,0,0,0.8) 100%), url(https://assets.nflxext.com/ffe/siteui/vlv3/b4c7f092-0488-48b7-854d-ca055a8400f9/d7d65373-353d-4cda-92aa-af429ca53e20/US-en-20231204-popsignuptwoweeks-perspective_alpha_website_large.jpg)',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          filter: 'brightness(0.6)'
+        }}
+      />
 
       {/* Logo top-left */}
-      <div className="absolute top-8 left-10 md:left-16">
+      <div className="absolute top-8 left-10 md:left-16 z-20">
         <h1
           className="font-black tracking-tighter"
           style={{ color: '#E50914', fontSize: '2rem' }}
         >
-          NETFLIX <span style={{ color: '#fff', fontSize: '1rem', fontWeight: 300 }}>AI+</span>
+          NETFLIXAI
         </h1>
       </div>
 
-      {/* Card */}
+      {/* Center login card - True Glassmorphism with massive padding */}
       <div
-        className="relative w-full max-w-md px-8 py-10 rounded-2xl"
+        className="relative z-10 w-full max-w-lg p-16 rounded-xl bg-black/70 backdrop-blur-md border border-white/10"
         style={{
-          background: 'rgba(0,0,0,0.75)',
-          backdropFilter: 'blur(12px)',
-          border: '1px solid rgba(255,255,255,0.07)',
-          boxShadow: '0 24px 60px rgba(0,0,0,0.6)',
+          boxShadow: '0 24px 60px rgba(0,0,0,0.8)',
         }}
       >
         {/* Header */}
-        <div className="mb-8">
-          <h2 className="text-white text-3xl font-bold mb-1">Sign In</h2>
-          <p className="text-gray-500 text-sm flex items-center gap-2">
-            <Sparkles size={14} style={{ color: '#E50914' }} />
-            Powered by AI movie discovery
-          </p>
+        <div className="mb-10 text-center">
+          <h2 className="text-white text-4xl font-bold">Sign In</h2>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-6">
           {/* Email */}
-          <div className="relative">
-            <div
-              className="absolute left-4 top-1/2 -translate-y-1/2 transition-colors"
-              style={{ color: focused === 'email' ? '#E50914' : '#555' }}
-            >
-              <Mail size={18} />
-            </div>
+          <div className="flex flex-col space-y-2">
+            <label className="text-gray-300 text-sm font-medium flex items-center gap-2">
+              <Mail size={16} /> Email Address
+            </label>
             <input
               type="email"
-              placeholder="Email address"
+              placeholder="name@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              onFocus={() => setFocused('email')}
-              onBlur={() => setFocused('')}
-              className="w-full pl-12 pr-4 py-4 rounded-xl text-white text-sm placeholder-gray-600 focus:outline-none transition-all"
-              style={{
-                background: 'rgba(255,255,255,0.07)',
-                border: `1px solid ${focused === 'email' ? '#E50914' : 'rgba(255,255,255,0.1)'}`,
-              }}
+              className="w-full px-5 py-4 rounded-md bg-[#333] text-white text-base placeholder-gray-500 border-none focus:outline-none focus:ring-2 focus:ring-[#E50914] transition-all"
               autoComplete="email"
             />
           </div>
 
           {/* Password */}
-          <div className="relative">
-            <div
-              className="absolute left-4 top-1/2 -translate-y-1/2 transition-colors"
-              style={{ color: focused === 'password' ? '#E50914' : '#555' }}
-            >
-              <Lock size={18} />
-            </div>
+          <div className="flex flex-col space-y-2">
+            <label className="text-gray-300 text-sm font-medium flex items-center gap-2">
+              <Lock size={16} /> Password
+            </label>
             <input
-              type={showPass ? 'text' : 'password'}
-              placeholder="Password"
+              type="password"
+              placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              onFocus={() => setFocused('password')}
-              onBlur={() => setFocused('')}
-              className="w-full pl-12 pr-12 py-4 rounded-xl text-white text-sm placeholder-gray-600 focus:outline-none transition-all"
-              style={{
-                background: 'rgba(255,255,255,0.07)',
-                border: `1px solid ${focused === 'password' ? '#E50914' : 'rgba(255,255,255,0.1)'}`,
-              }}
+              className="w-full px-5 py-4 rounded-md bg-[#333] text-white text-base placeholder-gray-500 border-none focus:outline-none focus:ring-2 focus:ring-[#E50914] transition-all"
               autoComplete="current-password"
             />
-            <button
-              type="button"
-              onClick={() => setShowPass((s) => !s)}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white transition-colors"
-            >
-              {showPass ? <EyeOff size={18} /> : <Eye size={18} />}
-            </button>
           </div>
 
           {/* Error */}
           {error && (
-            <p className="text-sm px-1" style={{ color: '#ff6b6b' }}>
+            <p className="text-sm px-1 text-[#ff6b6b]">
               ⚠ {error}
             </p>
           )}
@@ -145,65 +112,20 @@ export default function LoginScreen({ onLogin }) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-4 rounded-xl text-white font-bold text-sm tracking-wide transition-all duration-200 mt-2 flex items-center justify-center gap-2"
-            style={{
-              background: loading ? 'rgba(229,9,20,0.5)' : '#E50914',
-              boxShadow: loading ? 'none' : '0 4px 20px rgba(229,9,20,0.4)',
-            }}
+            className="w-full py-5 rounded-md bg-[#E50914] hover:bg-[#f40612] text-white font-bold text-lg tracking-wide transition-colors duration-200 mt-8 mb-4 flex items-center justify-center gap-2"
           >
             {loading ? (
-              <>
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                Signing in…
-              </>
+              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
             ) : (
               'Sign In'
             )}
           </button>
         </form>
-
-        {/* Divider */}
-        <div className="flex items-center gap-3 my-6">
-          <div className="flex-1 h-px" style={{ background: 'rgba(255,255,255,0.1)' }} />
-          <span className="text-gray-600 text-xs">OR</span>
-          <div className="flex-1 h-px" style={{ background: 'rgba(255,255,255,0.1)' }} />
-        </div>
-
-        {/* Demo hint */}
-        <button
-          type="button"
-          onClick={() => {
-            setEmail('demo@netflixai.com');
-            setPassword('demo1234');
-          }}
-          className="w-full py-3 rounded-xl text-sm font-medium transition-all duration-200"
-          style={{
-            background: 'rgba(255,255,255,0.06)',
-            border: '1px solid rgba(255,255,255,0.1)',
-            color: '#aaa',
-          }}
-        >
-          Use Demo Account
-        </button>
-
-        <p className="text-gray-700 text-xs text-center mt-6">
-          New to Netflix AI+?{' '}
-          <button
-            className="hover:underline transition-colors"
-            style={{ color: '#E50914' }}
-            onClick={() => {
-              setEmail('demo@netflixai.com');
-              setPassword('demo1234');
-            }}
-          >
-            Sign up now
-          </button>
-        </p>
       </div>
 
       {/* Footer */}
-      <p className="absolute bottom-6 text-gray-700 text-xs">
-        © {new Date().getFullYear()} Netflix AI+. Demo only.
+      <p className="absolute bottom-6 text-gray-500 text-xs z-20">
+        © {new Date().getFullYear()} NETFLIXAI. Powered by Groq AI.
       </p>
     </div>
   );

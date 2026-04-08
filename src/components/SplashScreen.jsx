@@ -70,7 +70,7 @@ export default function SplashScreen({ onFinish }) {
           transition: 'opacity 0.6s ease',
         }}
       >
-        AI+
+        NETFLIXAI
       </div>
     </div>
   );

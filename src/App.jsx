@@ -6,8 +6,8 @@ import Dashboard from './components/Dashboard';
 import './index.css';
 
 // App flow: splash → login → profile → dashboard
-const PROFILE_KEY = 'netflix_ai_profile';
-const AUTH_KEY = 'netflix_ai_auth';
+const PROFILE_KEY = 'netflixai_profile';
+const AUTH_KEY = 'netflixai_auth';
 
 export default function App() {
   const [phase, setPhase] = useState('splash'); // splash | login | profile | dashboard

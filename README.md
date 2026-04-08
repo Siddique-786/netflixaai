@@ -54,7 +54,7 @@ VITE_GEMINI_API_KEY=your_gemini_api_key_here
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173) in your browser.
+Open [https://netflixaai.vercel.app/](https://netflixaai.vercel.app/) in your browser.
 
 ---
 
